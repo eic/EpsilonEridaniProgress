@@ -9,7 +9,8 @@ files. Do not run git, do not open a pull request, do not edit anything under `_
 1. `__FACTS_FILE__` — **ground truth for this window**, extracted from the diffs by script: for every
    pull request in the window, the declarations it actually added, with the first sentence of each
    docstring. If a result is not in here, it did not land in this window. Trust this over everything
-   else about the window.
+   else about the window. Its `leads` entry is the one exception: that is not evidence of anything,
+   see "Possible connections" below.
 2. `__PLAN_FILE__` — the window: which roadmap, which commit range, which pull requests.
 3. `__ROADMAP_DIR__/EpsilonEridaniRoadmaps/__ROADMAP__/README.md` — the human-written roadmap. This defines
    what "done" means and gives you the project's own names for its layers or lanes. (If that path does
@@ -102,6 +103,25 @@ Use exactly two `##` sections, with these headings and this shape:
     exactly what remains, and names a real prerequisite or blocker only when there is one.
   - If a target looks unreachable as stated, or obsolete because the supplied material says Mathlib
     now provides it, say so.
+
+**Possible connections.** `leads.pairs` in `__FACTS_FILE__` lists pairs of definitions, `a` and `b`,
+from modules this roadmap has worked on. Theorem statements mention each of them with the same third
+definitions (`via`), but a script found none that mentions both. These are places to look, not
+results and not roadmap targets, and most lead nowhere. Using none is the usual outcome. You may turn
+at most two into frontier bullets, within the five, and only when all of this holds:
+
+- You can name the README's layer or section whose stated target the connection would advance. The
+  list does not say which; if you have to stretch, leave the pair out.
+- You can say in one sentence, from the two docstrings, what the connecting statement would say.
+- Nothing you have been given shows it proved. `proved_for_a_near_copy` names theorems that connect
+  one of the two to a near-copy of the other. If one of them already says it, leave the pair out.
+
+Start such a bullet with `**Possible connection, unchecked:**`, name the layer or section, and link
+both definitions with the URLs given. Say that it may already be proved under another name; never say
+that it is missing. Take these bullets only from this list, never from the previous `STATUS.md`, whose
+suggestions may have been settled since. Keep the pairs out of everything else you write: the
+progress-log section, the rest of the snapshot and the layer verdicts. Do not say how many there were
+or that you rejected any.
 
 Put one mathematical idea in each entry: plain language first, references last. Copy documentation
 URLs exactly; never build one. Cite pull requests sparingly as `EpsilonEridani#1234`, never as links: use at

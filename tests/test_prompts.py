@@ -141,6 +141,22 @@ def test_the_progress_prompt_carries_earlier_assessments_forward():
     assert "Do not claim anything the declaration list does not support." not in text
 
 
+def test_the_progress_prompt_bounds_the_possible_connections():
+    """The pairs are unchecked suggestions in a file the prompt otherwise calls ground truth, so the
+    prompt must carve them out, cap them, label them, and keep them out of the announced section."""
+    text = " ".join((cli.PROMPT_DIR / "progress.md").read_text().split())
+    assert "`leads` entry is the one exception" in text
+    for field in ("`leads.pairs`", "`via`", "`proved_for_a_near_copy`"):
+        assert field in text, field
+    assert "at most two into frontier bullets, within the five" in text
+    assert "`**Possible connection, unchecked:**`" in text
+    assert "never say that it is missing" in text
+    assert "never from the previous `STATUS.md`" in text
+    assert "Keep the pairs out of everything else you write: the progress-log section" in text
+    # The standalone prompt is given no facts file, so it must not mention them.
+    assert "Possible connection" not in (cli.PROMPT_DIR / "status.md").read_text()
+
+
 def test_the_standalone_status_prompt_is_prose_only_and_says_so():
     """`prompt status` gets `__CONTEXT__` and no plan, so no layer list to assess against."""
     text = (cli.PROMPT_DIR / "status.md").read_text()

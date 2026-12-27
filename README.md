@@ -30,7 +30,8 @@ done by tested Python too.
 ```
 epsiloneridani-progress due                      is an update due? (one API call, no clone)
 epsiloneridani-progress plan   --roadmap-dir DIR pick the roadmap and the PR window
-epsiloneridani-progress facts  --plan FILE       what declarations actually landed in the window
+epsiloneridani-progress facts  --plan FILE       what declarations actually landed in the window,
+                                                 and possible connections to judge
 epsiloneridani-progress apply  --plan FILE ...   write the files, open the PR (resumable)
 epsiloneridani-progress announce --section FILE  post a new section to Zulip (idempotent)
 ```
@@ -65,6 +66,26 @@ constructors, `deriving` output) are never written in the source at all. An appr
 names right, which is the worst outcome available: the wrong ones are indistinguishable from the
 right ones, and a link built from a wrong name is a plausible dead link. PR numbers come from the squash-merge commit
 subjects in that range and are attributed by their `roadmap/<Area>` label.
+
+## Possible connections
+
+`facts` also attaches up to 25 pairs of definitions from the roadmap's own modules that no theorem
+statement mentions together, under `leads`. They come from `decl-leads.json`, which EpsilonEridani
+publishes with its API documentation (`scripts/decl_leads.py` there; validated in
+EpsilonEridani#719). `progress/leads.py` selects the pairs and attaches docstrings and links. The model
+decides whether a pair serves a layer of the README, and may turn at most two into frontier bullets
+of `STATUS.md`, marked "Possible connection, unchecked". They never enter `PROGRESS.md`, so they are
+never announced on Zulip.
+
+- **They are not facts.** On past commits about 5% of the list's 2,000 pairs were connected by a
+  theorem within six days, and the model has no Lean source to check one against.
+- **A roadmap here means "has worked on both modules"**, from the labels of merged pull requests. That
+  can be the wrong roadmap: of four pairs confirmed by hand, two served a roadmap other than the one
+  they are listed under. A pair whose modules share no roadmap reaches no report.
+- **They cannot stop a report.** The list must describe the same commit as the documentation. If it
+  does not, or is missing or malformed, the report has no pairs and `facts` prints the reason.
+
+## Why the cursor is not a timestamp
 
 Wall-clock time is used only for display. A cursor made of timestamps would be wrong: a worker
 clock running fast advances it past PRs whose merge times then fall *before* the stored cursor, and

@@ -19,6 +19,7 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from progress import cli, facts, window  # noqa: E402
+from progress.docs import DocsError  # noqa: E402
 from progress.facts import FactsError  # noqa: E402
 
 failures = []
@@ -77,6 +78,9 @@ class FakeDocs:
 
     def source_commit(self):
         return self._commit
+
+    def read_json(self, rel, refetch=False):
+        raise DocsError(f"no such page: {rel}")
 
     def declarations(self, page):
         out = {}

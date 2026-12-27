@@ -160,15 +160,19 @@ class Docs:
         self._pages[rel] = text
         return text
 
+    def read_json(self, rel, refetch=False):
+        """A JSON document of the site, parsed."""
+        try:
+            return json.loads(self._get(rel, refetch=refetch))
+        except json.JSONDecodeError as exc:
+            raise DocsError(f"{rel} is not JSON: {exc}") from exc
+
     # ----- the declaration index -------------------------------------------------------------
 
     def index(self):
         """`{full_name: {"kind", "docLink"}}` for every declaration the site documents."""
         if self._index is None:
-            try:
-                data = json.loads(self._get(INDEX_PATH))
-            except json.JSONDecodeError as exc:
-                raise DocsError(f"{INDEX_PATH} is not JSON: {exc}") from exc
+            data = self.read_json(INDEX_PATH)
             decls = data.get("declarations")
             if not isinstance(decls, dict) or not decls:
                 raise DocsError(f"{INDEX_PATH} has no declarations map")
