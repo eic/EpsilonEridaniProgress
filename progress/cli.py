@@ -86,21 +86,29 @@ def cmd_plan(args):
 
 
 def cmd_facts(args):
-    from . import facts
+    from . import docs as docs_mod
+    from . import facts, leads
 
     p = _load_plan(args.plan)
+    docs = docs_mod.Docs()
     # The plan's PR list is the area filter. Without it `collect` would walk every merged PR in the
     # commit range, so a report on one roadmap would be grounded in every roadmap's work.
     result = facts.collect(
-        args.code_dir, p["from_sha"], p["to_sha"], pr_numbers=p["prs"]
+        args.code_dir, p["from_sha"], p["to_sha"], pr_numbers=p["prs"], docs=docs
+    )
+    result["leads"] = leads.collect(
+        p["roadmap"], docs, result["docs_sha"], args.code_dir
     )
     out = json.dumps(result, indent=2, sort_keys=True)
     if args.out:
         pathlib.Path(args.out).write_text(out + "\n", encoding="utf-8")
         print(
             f"wrote {args.out}: {len(result['declarations'])} declaration(s) "
-            f"in {len(result['files'])} file(s)"
+            f"in {len(result['files'])} file(s), "
+            f"{len(result['leads']['pairs'])} possible connection(s)"
         )
+        if not result["leads"]["pairs"]:
+            print(f"no possible connections: {result['leads']['note']}")
     else:
         print(out)
     return 0
